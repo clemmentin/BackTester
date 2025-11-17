@@ -124,30 +124,31 @@ The 2x2 experiment reveals several objective patterns:
 
 ---
 
-### Potential Research Directions
+## Future Research Directions
 
-Based on these findings, I am actively exploring the following research directions to enhance the system's intelligence and robustness:
+Current experiments have highlighted a critical limitation in static strategies: **Concept Drift**. Financial markets are inherently non-stationary; a model optimized for one regime (e.g., the 2019 Bull market) often suffers from "catastrophic forgetting" or "loss of plasticity" when the regime shifts (e.g., the 2020 Crisis).
 
-#### 1. Intelligent Execution with Reinforcement Learning
+To address this, the project is pivoting towards a novel, hierarchical framework named **U-TAFS (Uncertainty-Triggered Active Feature Selection)**.
 
-*   **Question:** Instead of trying to perfect a long-term forecast, can we generate "execution alpha" by learning the optimal *short-term* trading policy?
-*   **Hypothesis:** The small edge in the raw signals can be dramatically amplified by an intelligent agent that adapts to intraday market dynamics and macro-economic regimes.
-*   **Potential Method:** Develop a **Hierarchical Reinforcement Learning** framework. A strategic layer would identify the market regime (inspired by works on MMC clustering), and a tactical RL agent would learn the optimal execution policy for each regime (inspired by works on Policy Gradients for execution).
+### 1. Active Adaptation via Epistemic Uncertainty (U-TAFS)
+* **The Challenge:** Standard adaptive strategies rely on "lagging indicators" like rolling loss or error rates to trigger retraining. By the time the error spikes, the portfolio has already suffered.
+* **Hypothesis:** **Epistemic Uncertainty** (model ignorance) is a *leading indicator* of regime shifts. A model "knows" it is becoming unreliable before it actually fails.
+* **Proposed Method:**
+    * **Hierarchical Architecture:** Deploy a **Gaussian Process (GP)** as a meta-observer to monitor the performance stream of the base Reinforcement Learning (PPO) agent.
+    * **Uncertainty Trigger:** Instead of monitoring expected returns, track the GP's **predictive variance**. A spike in variance signifies that the current market dynamics have drifted outside the RL agent's "knowledge zone."
+    * **Action:** Use this variance signal to actively trigger an on-demand retraining process, effectively solving the "when to retrain" problem with a Bayesian signal rather than a fixed heuristic.
 
-#### 2. Advanced Bayesian Workflow and Diagnostics
+### 2. High-Fidelity State Representation via Path Signatures
+* **The Challenge:** Standard technical indicators (RSI, MACD) are "snapshots" that lose the rich, path-dependent information of price trajectories.
+* **Hypothesis:** The geometric and algebraic structure of price paths contains superior predictive signals regarding market regimes.
+* **Proposed Method:**
+    * **Rough Path Theory:** Replace the current `AlphaEngine` with a feature extractor based on **Path Signatures**.
+    * **Efficiency:** Leverage the **Shuffle Product** property (Chen's Identity) to enable efficient, incremental caching and computation of high-order signatures.
+    * **Goal:** Provide the RL agent with a robust, coordinate-free representation of market history that captures non-linear interactions (e.g., the "area" between price and volume paths) missed by traditional factors.
 
-*   **Question:** Why is the current Bayesian EV model failing, and how can we build a more reliable one?
-*   **Hypothesis:** The model's failure is not a failure of Bayesian methods themselves, but a result of a flawed modeling process (e.g., poor choice of priors, model misspecification).
-*   **Potential Method:** Implement a systematic **Bayesian Workflow** for model development. This would involve:
-    *   Applying advanced diagnostic tools like **Visual Predictive Checks (VPC)** and **Simulation-Based Calibration (SBC)** to deeply understand the current model's failure modes.
-    *   Exploring more **structured, informative priors** that can better incorporate domain knowledge about the alpha signals.
-    *   Investigating methods to handle the **non-stationarity (concept drift)** of financial data within the Bayesian framework.
-
-#### 3. Alpha Factor Engineering & Refinement
-
-*   **Question:** Can we improve the foundational predictive power of the raw alpha signals themselves?
-*   **Hypothesis:** The current alpha factors can be refined or combined in non-linear ways to create stronger, more robust signals.
-*   **Potential Method:**
-    *   Conduct a deep-dive analysis into the failure of the `Reversal` factor.
-    *   Explore feature engineering techniques to create interaction terms between factors.
-    *   Use machine learning models (e.g., Gradient Boosting Trees) to explore non-linear relationships between raw indicators and future returns.
+### 3. Offline-Online Hybrid Architecture
+* **The Challenge:** Advanced methods like GPs and Path Signatures are computationally expensive, creating latency bottlenecks in live execution.
+* **Proposed Method:**
+    * **Offline Pre-computation:** Implement an EOD (End-of-Day) pipeline to pre-calculate high-order signatures and fit macro-regime models during market downtime.
+    * **Online Calibration:** During trading hours, the agent performs lightweight "calibration" steps, measuring the deviation between real-time low-order signatures and the pre-computed baseline.
+    * **Impact:** This architecture allows for the deployment of "heavy" mathematical models in a low-latency production environment.
