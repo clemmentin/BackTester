@@ -33,9 +33,8 @@ Python | Pandas | NumPy | Statsmodels | Plotly | scikit-optimize | yfinance
 ### How to Run
 
 1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/your-username/your-repo-name.git
-    cd your-repo-name
+    ```bash[
+    git clone https://github.com/clemmentin/BackTester.git
     ```
 
 2.  **Set up the environment and install dependencies:**
